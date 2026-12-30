@@ -1,3 +1,5 @@
+import type { ArtistProfile } from '../lib/domain';
+
 export const artists = {
   ive: { name: 'IVE', genre: 'Girl group', color: 'from-violet-500 to-rose-400', events: [{ date: '2025.03.19', title: 'AFTERGLOW', type: 'EP release' }] },
   nmixx: { name: 'NMIXX', genre: 'Girl group', color: 'from-emerald-400 to-cyan-500', events: [{ date: '2025.03.03', title: 'Fe3O4: FORWARD', type: 'Album release' }] },
@@ -8,6 +10,6 @@ export const artists = {
   aespa: { name: 'aespa', genre: 'Girl group', color: 'from-cyan-400 to-fuchsia-500', events: [{ date: '2025.03.24', title: 'Whiplash : Remixes', type: 'Single release' }] },
   woodz: { name: 'WOODZ', genre: 'Solo', color: 'from-emerald-900 to-amber-500', events: [{ date: '2025.03.27', title: 'Drowning', type: 'Concert' }] },
   riize: { name: 'RIIZE', genre: 'Boy group', color: 'from-orange-400 to-blue-500', events: [{ date: '2025.03.29', title: 'ODYSSEY', type: 'Mini album' }] }
-} as const;
+} as const satisfies Record<string, ArtistProfile>;
 
 export type ArtistSlug = keyof typeof artists;

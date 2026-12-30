@@ -2,17 +2,42 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { artists, type ArtistSlug } from '../artist-data';
+import { db } from '../../lib/db';
+import { ArtistSchedule } from '../artist-schedule';
 
-export function generateStaticParams() { return Object.keys(artists).map((slug) => ({ slug })); }
+export const dynamic = 'force-dynamic';
+
+export function generateStaticParams() {
+  return Object.keys(artists).map((slug) => ({ slug }));
+}
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
-  const { slug } = await params; const artist = artists[slug as ArtistSlug];
-  if (!artist) return { title: 'Artist not found · COMEBACK NOTE' };
-  return { title: `${artist.name} comeback schedule · COMEBACK NOTE`, description: `Track ${artist.name} releases, concerts, and upcoming K-pop schedule updates.` };
+  const { slug } = await params;
+  const artist = artists[slug as ArtistSlug];
+  if (!artist) return { title: 'Artist not found - COMEBACK NOTE' };
+  return { title: `${artist.name} comeback schedule - COMEBACK NOTE`, description: `Track ${artist.name} releases, concerts, and upcoming K-pop schedule updates.`, alternates: { canonical: `/artists/${slug}` } };
+}
+
+type ArtistRow = { slug: string; name: string; genre: string; agency: string; color: string; event_id: string | null; title: string | null; event_type: string | null; date: string | null; starts_at_utc: string | null; status: 'confirmed' | 'tentative' | 'cancelled' | null; source_url: string | null };
+
+async function getArtist(slug: string) {
+  try {
+    const result = await db.query<ArtistRow>({ text: `SELECT artists.slug, artists.name, artists.genre, artists.agency, artists.color_gradient AS color, events.id AS event_id, events.title, events.event_type, events.event_date::text AS date, events.starts_at_utc::text, events.status, events.source_url FROM artists LEFT JOIN events ON events.artist_id = artists.id WHERE artists.slug = $1 ORDER BY events.event_date DESC NULLS LAST`, values: [slug] });
+    if (!result.rows.length) return null;
+    const first = result.rows[0];
+    return { name: first.name, genre: first.genre, agency: first.agency, color: first.color, events: result.rows.filter((row) => row.event_id && row.title && row.event_type && row.date).map((row) => ({ id: row.event_id as string, title: row.title as string, type: row.event_type as string, date: row.date as string, startsAtUtc: row.starts_at_utc, status: row.status ?? 'confirmed', sourceUrl: row.source_url })) };
+  } catch {
+    const fallback = artists[slug as ArtistSlug];
+    return fallback ? { name: fallback.name, genre: fallback.genre, agency: 'Other', color: fallback.color, events: fallback.events.map((event) => ({ id: event.date, title: event.title, type: event.type, date: event.date, startsAtUtc: null, status: 'confirmed' as const, sourceUrl: null })) } : null;
+  }
 }
 
 export default async function ArtistPage({ params }: { params: Promise<{ slug: string }> }) {
-  const { slug } = await params; const artist = artists[slug as ArtistSlug];
+  const { slug } = await params;
+  const artist = await getArtist(slug);
   if (!artist) notFound();
-  return <main className="min-h-screen py-12"><div className="wrap"><Link href="/" className="text-sm font-bold text-default-500">← Back to calendar</Link><section className="mt-8 overflow-hidden rounded-[28px] border border-black/5 bg-white shadow-sm"><div className={`flex min-h-72 items-end bg-gradient-to-br ${artist.color} p-8 text-white`}><div><p className="mb-3 text-xs font-bold uppercase tracking-[.2em] opacity-80">{artist.genre} · Artist schedule</p><h1 className="text-6xl font-black tracking-tighter">{artist.name}</h1></div></div><div className="p-8"><div className="mb-8 flex items-end justify-between"><div><p className="eyebrow">UPCOMING RELEASES</p><h2 className="section-title text-3xl">Latest schedule</h2></div><Link href="/#calendar" className="text-sm font-bold text-primary">Open calendar</Link></div><div className="grid gap-4 sm:grid-cols-2">{artist.events.map((event) => <article className="rounded-2xl border border-black/5 bg-[#f5f5f7] p-5" key={event.date}><p className="text-xs font-bold tracking-widest text-primary">{event.date}</p><h3 className="mt-3 text-2xl font-black tracking-tight">{event.title}</h3><p className="mt-1 text-sm text-default-500">{event.type}</p></article>)}</div></div></section></div></main>;
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000';
+  const structuredData = { '@context': 'https://schema.org', '@type': 'MusicGroup', name: artist.name, genre: artist.genre, url: `${siteUrl}/artists/${slug}`, event: artist.events.map((event) => ({ '@type': 'MusicEvent', name: `${artist.name} - ${event.title}`, startDate: event.date, performer: { '@type': 'MusicGroup', name: artist.name }, eventStatus: event.status === 'cancelled' ? 'https://schema.org/EventCancelled' : 'https://schema.org/EventScheduled' })) };
+
+  return <main className="min-h-screen py-12"><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }} /><div className="wrap"><Link href="/" className="text-sm font-bold text-default-500">Back to calendar</Link><section className="mt-8 overflow-hidden rounded-[28px] border border-black/5 bg-white shadow-sm"><div className={`flex min-h-72 items-end bg-gradient-to-br ${artist.color} p-8 text-white`}><div><h1 className="text-6xl font-black tracking-tighter">{artist.name}</h1><div className="mt-3 flex items-center gap-2"><p className="text-sm font-semibold opacity-80">{artist.genre}</p><span className="rounded-full bg-white/20 px-3 py-1 text-[10px] font-black uppercase tracking-wider">{artist.agency}</span></div></div></div><div className="p-8"><div className="mb-8 flex items-end justify-between"><h2 className="section-title text-3xl">Latest schedule</h2><Link href="/#calendar" className="text-sm font-bold text-primary">Open calendar</Link></div><ArtistSchedule events={artist.events} /></div></section></div></main>;
 }

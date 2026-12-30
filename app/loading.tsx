@@ -1,0 +1,3 @@
+export default function Loading() {
+  return <main className="min-h-screen py-12" aria-busy="true" aria-live="polite"><div className="wrap"><div className="mb-10 flex items-center justify-between"><div className="h-4 w-44 animate-pulse rounded-full bg-default-200" /><div className="h-8 w-32 animate-pulse rounded-full bg-default-200" /></div><div className="grid min-h-[360px] place-items-center rounded-[28px] border border-black/5 bg-white/70 shadow-sm"><div className="text-center"><div className="mx-auto h-12 w-12 animate-pulse rounded-2xl bg-primary-200" /><p className="mt-4 text-sm font-semibold text-default-500">Loading COMEBACK NOTE…</p></div></div></div></main>;
+}

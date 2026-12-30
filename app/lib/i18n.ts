@@ -1,0 +1,14 @@
+export type Locale = 'en' | 'ko';
+
+export const translations = {
+  en: {
+    releaseCalendar: 'Release calendar', charts: 'Charts', directory: 'Directory', todaySchedule: "Today's schedule", neverMiss: 'Never miss', theMoment: 'the moment.', heroCopy: 'From album drops to music shows and concerts,', heroCopy2: 'track every K-pop moment in one place.', exploreMonth: 'Explore this month', upNext: 'UP NEXT', releaseDetail: 'RELEASE DETAIL', noUpcoming: 'No upcoming events', releasesThisMonth: 'Releases this month', eventsToday: 'Events today', trackedArtists: 'Tracked artists', comebackCalendar: 'Comeback calendar', searchArtistsAlbums: 'Search artists or albums', genre: 'Genre', agency: 'Agency', trackedOnly: 'Tracked only', showing: 'Showing', events: 'events', all: 'All', trackArtist: 'Track artist', untrackArtist: 'Untrack artist', close: 'Close', backToCalendar: 'Back to calendar', followFavorites: 'Follow your favorites', exploreArtists: 'Explore K-pop artists and keep track of their latest releases, albums, and live events.', searchArtists: 'Search artists', artist: 'artist', upcomingEvents: 'upcoming events', noArtistsFound: 'No artists found', tryDifferentSearch: 'Try a different search or genre.', searchAlbumsEvents: 'Search albums or events', latestFirst: 'Latest first', oldestFirst: 'Oldest first', schedules: 'schedules', officialSource: 'Official source', noMatchingSchedules: 'No matching schedules.',
+    months: ['JANUARY', 'FEBRUARY', 'MARCH', 'APRIL', 'MAY', 'JUNE', 'JULY', 'AUGUST', 'SEPTEMBER', 'OCTOBER', 'NOVEMBER', 'DECEMBER'],
+  },
+  ko: {
+    releaseCalendar: '릴리즈 캘린더', charts: '차트', directory: '아티스트', todaySchedule: '오늘 일정', neverMiss: '놓치지 마세요', theMoment: '그 순간을.', heroCopy: '앨범 발매부터 음악방송과 콘서트까지,', heroCopy2: '모든 K-pop 순간을 한 곳에서 확인하세요.', exploreMonth: '이번 달 일정 보기', upNext: '다음 일정', releaseDetail: '릴리즈 상세', noUpcoming: '예정된 일정이 없습니다', releasesThisMonth: '이번 달 릴리즈', eventsToday: '오늘 일정', trackedArtists: '팔로우한 아티스트', comebackCalendar: '컴백 캘린더', searchArtistsAlbums: '아티스트 또는 앨범 검색', genre: '장르', agency: '소속사', trackedOnly: '팔로우만 보기', showing: '총', events: '개 일정', all: '전체', trackArtist: '아티스트 팔로우', untrackArtist: '팔로우 해제', close: '닫기', backToCalendar: '캘린더로 돌아가기', followFavorites: '좋아하는 아티스트 팔로우', exploreArtists: 'K-pop 아티스트의 최신 릴리즈, 앨범, 공연 일정을 확인하세요.', searchArtists: '아티스트 검색', artist: '아티스트', upcomingEvents: '예정 일정', noArtistsFound: '아티스트를 찾을 수 없습니다', tryDifferentSearch: '다른 검색어나 장르를 시도해 보세요.', searchAlbumsEvents: '앨범 또는 일정 검색', latestFirst: '최신순', oldestFirst: '과거순', schedules: '개 일정', officialSource: '공식 출처', noMatchingSchedules: '일치하는 일정이 없습니다.',
+    months: ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'],
+  },
+} as const;
+
+export type TranslationKey = Exclude<keyof typeof translations.en, 'months'>;
