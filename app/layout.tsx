@@ -4,6 +4,7 @@ import Link from 'next/link';
 import './globals.css';
 import { LanguageProvider } from './components/language-provider';
 import { PublicSidebar } from './components/public-sidebar';
+import { MobileNav } from './components/mobile-nav';
 import { HomeDashboard } from './components/home-dashboard';
 
 const brico = Bricolage_Grotesque({ subsets: ['latin'], variable: '--font-brico', display: 'swap', weight: ['400', '500', '600', '700', '800'] });
@@ -26,5 +27,5 @@ const structuredData = {
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="en"><body className={`${brico.variable} ${inter.variable}`}><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }} /><LanguageProvider><PublicSidebar /><div className="site-content"><HomeDashboard />{children}<footer className="border-t border-black/5 py-8"><div className="wrap flex flex-wrap items-center justify-between gap-4 text-sm text-default-500"><span>Kivynk</span><nav className="flex flex-wrap items-center gap-4"><Link href="/about">About</Link><Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link><Link href="/contact">Contact</Link></nav></div></footer></div></LanguageProvider></body></html>;
+  return <html lang="en"><body className={`${brico.variable} ${inter.variable}`}><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }} /><LanguageProvider><PublicSidebar /><div className="site-content"><HomeDashboard />{children}<footer className="border-t border-black/5 py-8"><div className="wrap flex flex-wrap items-center justify-between gap-4 text-sm text-default-500"><span>Kivynk</span><nav className="flex flex-wrap items-center gap-4"><Link href="/about">About</Link><Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link><Link href="/contact">Contact</Link></nav></div></footer></div><MobileNav /></LanguageProvider></body></html>;
 }

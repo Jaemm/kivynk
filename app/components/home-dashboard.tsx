@@ -129,6 +129,18 @@ export function HomeDashboard() {
   }));
   const scheduleDays = upcomingDays;
   return <section className="home-dashboard wrap">
+    <Link href="/" className="home-brand" aria-label="Kivynk home">
+      <svg viewBox="0 0 88 88" role="img" aria-hidden="true">
+        <circle cx="44" cy="44" r="41" fill="#171719" />
+        <circle cx="44" cy="44" r="34" fill="none" stroke="#3a3a3e" strokeWidth="1" />
+        <circle cx="44" cy="44" r="27" fill="none" stroke="#303034" strokeWidth="1" />
+        <circle cx="44" cy="44" r="20" fill="#ff2d55" />
+        <circle cx="44" cy="44" r="4" fill="#171719" />
+        <path d="M16 25c15-9 34-10 55-2" fill="none" stroke="#fff" strokeLinecap="round" strokeWidth="2" opacity=".35" />
+        <text x="44" y="48" fill="#fff" fontFamily="var(--font-brico), sans-serif" fontSize="15" fontWeight="900" letterSpacing="-.5" textAnchor="middle">Kivynk</text>
+      </svg>
+      <span>Kivynk</span>
+    </Link>
     <div className="home-dashboard-grid">
       <div><div className="dashboard-heading"><h1>Release chart</h1><Link href="/charts">View all</Link></div><Card className="dashboard-chart-card" onMouseEnter={() => setChartPaused(true)} onMouseLeave={() => setChartPaused(false)}><CardContent className="p-6 sm:p-7"><div className="dashboard-chart-top"><span>CURATED FROM DATABASE</span><span>TOP {Math.min(chart.length, 10)}</span></div><div className="dashboard-chart-viewport"><div className="dashboard-chart-list" style={{ transform: `translateY(-${chartOffset * 48}px)` }}>{chart.map((item) => <a className="dashboard-chart-row" href={item.sourceUrl ?? '/charts'} target={item.sourceUrl ? '_blank' : undefined} rel={item.sourceUrl ? 'noreferrer' : undefined} key={`${item.rank}-${item.artist}`}><span className="dashboard-cover">{item.artworkUrl ? <img src={item.artworkUrl} alt="" /> : item.artist.slice(0, 2)}</span><span className="dashboard-rank"><strong>{item.rank}</strong><small>DB</small></span><div className="dashboard-chart-copy"><strong>{item.artist}</strong><small>{item.title}</small></div><span className="dashboard-chart-score">TOP {item.rank}</span></a>)}</div></div></CardContent></Card></div>
       <div><div className="dashboard-heading"><h1>What's new</h1><Link href="/schedule">View all</Link></div><div className="dashboard-now-grid" onMouseEnter={() => setNowPaused(true)} onMouseLeave={() => setNowPaused(false)}>{visibleNowCards.map((card, index) => <a href={card.sourceUrl ?? '/schedule'} target={card.sourceUrl ? '_blank' : undefined} rel={card.sourceUrl ? 'noreferrer' : undefined} className="dashboard-now-card" style={{ animationDelay: `${index * 70}ms` }} key={`${card.index}-${nowOffset}`}><small>{card.tag}</small><strong>{card.title}</strong><span className="dashboard-now-detail">{card.detail}</span>{card.image ? <img className="dashboard-now-art dashboard-now-image" src={card.image} alt={`${card.title} artwork`} /> : <span className={`dashboard-now-art bg-gradient-to-br ${card.tone}`}>{card.title.slice(0, 2).toUpperCase()}</span>}<span className="dashboard-now-credit">Provided courtesy of iTunes</span><b>{card.index}</b></a>)}</div></div>
