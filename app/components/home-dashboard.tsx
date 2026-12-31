@@ -4,7 +4,6 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { Card, CardContent } from '@heroui/react';
 import { usePathname } from 'next/navigation';
-import Script from 'next/script';
 import { AdSlot } from './ad-slot';
 
 type ChartItem = { rank: number; artist: string; title: string; album?: string; artworkUrl?: string; sourceUrl?: string };
@@ -131,7 +130,6 @@ export function HomeDashboard() {
   }));
   const scheduleDays = upcomingDays;
   return <section className="home-dashboard wrap">
-    <Script async strategy="afterInteractive" src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-376478910465315" crossOrigin="anonymous" />
     <Link href="/" className="home-brand" aria-label="Kivynk home">
       <svg viewBox="0 0 88 88" role="img" aria-hidden="true">
         <circle cx="44" cy="44" r="41" fill="#171719" />
