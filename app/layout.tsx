@@ -11,9 +11,19 @@ const brico = Bricolage_Grotesque({ subsets: ['latin'], variable: '--font-brico'
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000'),
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? 'https://kivynk.com'),
   title: 'Kivynk - K-pop calendar',
   description: 'Track K-pop comebacks, releases, concerts, and weekly charts in one calendar.',
+  openGraph: {
+    title: 'Kivynk - K-pop calendar',
+    description: 'Track K-pop comebacks, releases, concerts, and weekly charts in one calendar.',
+    url: 'https://kivynk.com',
+    siteName: 'Kivynk',
+    type: 'website',
+    locale: 'en_US',
+    images: [{ url: '/opengraph-image', width: 1200, height: 630, alt: 'Kivynk - K-pop calendar' }],
+  },
+  twitter: { card: 'summary_large_image', title: 'Kivynk - K-pop calendar', description: 'Track K-pop comebacks, releases, concerts, and weekly charts in one calendar.', images: ['/opengraph-image'] },
   alternates: { languages: { en: '/en', ko: '/ko' } },
   robots: { index: true, follow: true },
 };
