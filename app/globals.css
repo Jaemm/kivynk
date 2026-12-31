@@ -98,6 +98,8 @@ main#top>section:first-child .button{min-width:180px;white-space:nowrap}
 @media(max-width:767px){body{padding-bottom:72px}}
 .home-brand{display:none;width:max-content;align-items:center;gap:9px;margin-bottom:22px;color:var(--apple-ink);font-family:var(--font-brico),var(--font-inter),sans-serif;font-size:17px;font-weight:900;letter-spacing:-.05em;text-decoration:none}.home-brand svg{width:32px;height:32px;filter:drop-shadow(0 5px 10px rgba(0,0,0,.14));transition:transform .2s ease}.home-brand:hover svg{transform:rotate(-8deg) scale(1.05)}
 @media(max-width:767px){.home-brand{display:flex}}
+.ad-slot{display:grid;min-height:90px;width:min(100%,728px);margin:28px auto;place-items:center;border:0;background:transparent;color:rgba(29,29,31,.38);font-size:9px;font-weight:700;letter-spacing:.16em;text-transform:uppercase}
+@media(max-width:767px){.ad-slot{min-height:72px;margin:18px auto;font-size:8px}}
 /* Keep the interface focused on content; compact eyebrow subtitles are intentionally hidden. */
 .eyebrow{display:none}
 /* Make the current calendar day unmistakable. */
@@ -166,3 +168,14 @@ main.min-h-screen.py-10>.wrap>nav.mb-10>a:first-child{font-size:0}main.min-h-scr
   main.min-h-screen.py-10>.wrap>.apple-card{overflow-x:auto!important}
   main.min-h-screen.py-10>.wrap>.apple-card>div:first-child{min-width:680px}
 }
+
+/* Keep dashboard sections visually separated without oversized gaps. */
+.home-dashboard{gap:40px}
+.home-dashboard-grid{margin-bottom:0}
+.dashboard-youtube-section,.dashboard-kopis-section{margin-top:0}
+.min-h-screen .ad-slot{display:none}
+.dashboard-schedule-card{gap:8px;border:1px solid transparent;overflow:hidden;transform:translateZ(0);will-change:transform}
+.dashboard-schedule-card:hover{border-color:rgba(0,0,0,.06);box-shadow:0 8px 20px rgba(0,0,0,.06)}
+.dashboard-schedule-card strong{line-height:1.1}
+.dashboard-schedule-card span{margin-top:0;line-height:1.35}
+@media(max-width:767px){.home-dashboard{gap:28px}.dashboard-youtube-section,.dashboard-kopis-section{margin-top:0}}
