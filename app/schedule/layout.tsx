@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'K-pop comeback schedule - COMEBACK NOTE',
+  title: 'K-pop comeback schedule - Kivynk',
   description: 'Browse K-pop comeback, album, concert, and event schedules by month, artist, genre, and agency.',
   alternates: {
     canonical: '/en/schedule',

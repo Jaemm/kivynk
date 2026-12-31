@@ -2,10 +2,9 @@
 
 import { useMemo, useState } from 'react';
 import { Input } from '@heroui/react';
-import { TimezoneComparison } from '../components/timezone-comparison';
 import { useLanguage } from '../components/language-provider';
 
-type ScheduleEvent = { id: string; title: string; type: string; date: string; startsAtUtc?: string | null; status: 'confirmed' | 'tentative' | 'cancelled'; sourceUrl?: string | null };
+type ScheduleEvent = { id: string; title: string; type: string; date: string; status: 'confirmed' | 'tentative' | 'cancelled'; sourceUrl?: string | null };
 
 export function ArtistSchedule({ events }: { events: ScheduleEvent[] }) {
   const { t } = useLanguage();
@@ -28,6 +27,6 @@ export function ArtistSchedule({ events }: { events: ScheduleEvent[] }) {
       <select aria-label="Sort schedule" className="h-10 rounded-xl border border-divider bg-white px-3 text-sm" value={sort} onChange={(event) => setSort(event.target.value as 'latest' | 'oldest')}><option value="latest">{t('latestFirst')}</option><option value="oldest">{t('oldestFirst')}</option></select>
     </div>
     <p className="mb-4 text-xs text-default-500">{t('showing')} {filteredEvents.length} / {events.length} {t('schedules')}</p>
-    <div className="grid gap-4 sm:grid-cols-2">{filteredEvents.map((event) => <article className="rounded-2xl border border-black/5 bg-[#f5f5f7] p-5" key={event.id}><div className="flex items-center justify-between gap-3"><p className="text-xs font-bold tracking-widest text-primary">{event.date}</p><span className="text-[10px] font-bold uppercase tracking-wider text-default-400">{event.status}</span></div><h3 className="mt-3 text-2xl font-black tracking-tight">{event.title}</h3><p className="mt-1 text-sm text-default-500">{event.type}</p><TimezoneComparison date={event.date} startsAtUtc={event.startsAtUtc} />{event.sourceUrl && <a className="mt-4 inline-block text-xs font-bold text-primary" href={event.sourceUrl} target="_blank" rel="noreferrer">{t('officialSource')} -&gt;</a>}</article>)}{!filteredEvents.length && <p className="text-sm text-default-500">{t('noMatchingSchedules')}</p>}</div>
+    <div className="grid gap-4 sm:grid-cols-2">{filteredEvents.map((event) => <article className="rounded-2xl border border-black/5 bg-[#f5f5f7] p-5" key={event.id}><div className="flex items-center justify-between gap-3"><p className="text-xs font-bold tracking-widest text-primary">{event.date}</p><span className="text-[10px] font-bold uppercase tracking-wider text-default-400">{event.status}</span></div><h3 className="mt-3 text-2xl font-black tracking-tight">{event.title}</h3><p className="mt-1 text-sm text-default-500">{event.type}</p>{event.sourceUrl && <a className="mt-4 inline-block text-xs font-bold text-primary" href={event.sourceUrl} target="_blank" rel="noreferrer">{t('officialSource')} -&gt;</a>}</article>)}{!filteredEvents.length && <p className="text-sm text-default-500">{t('noMatchingSchedules')}</p>}</div>
   </>;
 }

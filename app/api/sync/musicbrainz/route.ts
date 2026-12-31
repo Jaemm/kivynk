@@ -22,7 +22,7 @@ export async function GET(request: NextRequest) {
   const query = request.nextUrl.searchParams.get('q')?.trim();
   if (!query) return NextResponse.json({ error: 'q is required.' }, { status: 400 });
   try {
-    const response = await fetch(`https://musicbrainz.org/ws/2/artist?query=${encodeURIComponent(`artist:${query}`)}&fmt=json&limit=5`, { headers: { Accept: 'application/json', 'User-Agent': process.env.MUSICBRAINZ_USER_AGENT ?? 'ComebackNote/1.0 (local development)' }, next: { revalidate: 86400 } });
+    const response = await fetch(`https://musicbrainz.org/ws/2/artist?query=${encodeURIComponent(`artist:${query}`)}&fmt=json&limit=5`, { headers: { Accept: 'application/json', 'User-Agent': process.env.MUSICBRAINZ_USER_AGENT ?? 'Kivynk/1.0 (local development)' }, next: { revalidate: 86400 } });
     if (!response.ok) return NextResponse.json({ error: `MusicBrainz returned ${response.status}.` }, { status: 502 });
     const payload = await response.json() as MusicBrainzArtistSearchResponse;
     return NextResponse.json({ data: payload.artists ?? [] });
@@ -46,7 +46,7 @@ export async function POST(request: NextRequest) {
     if (!artist.rows[0].musicbrainz_id) return NextResponse.json({ error: 'Artist has no MusicBrainz ID.' }, { status: 422 });
 
     const response = await fetch(`https://musicbrainz.org/ws/2/artist/${artist.rows[0].musicbrainz_id}?inc=release-groups&fmt=json`, {
-      headers: { Accept: 'application/json', 'User-Agent': process.env.MUSICBRAINZ_USER_AGENT ?? 'ComebackNote/1.0 (local development)' },
+      headers: { Accept: 'application/json', 'User-Agent': process.env.MUSICBRAINZ_USER_AGENT ?? 'Kivynk/1.0 (local development)' },
       next: { revalidate: 86400 },
     });
     if (!response.ok) return NextResponse.json({ error: `MusicBrainz returned ${response.status}.` }, { status: 502 });

@@ -1,13 +1,16 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '../../lib/db';
+import { lookupArtworkFromSource } from '../../lib/itunes';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 300;
 
 export async function GET(request: NextRequest) {
   const searchParams = request.nextUrl.searchParams;
   const from = searchParams.get('from');
   const to = searchParams.get('to');
   const artist = searchParams.get('artist');
+  const requestedLimit = Number(searchParams.get('limit') ?? '0');
+  const limit = Number.isInteger(requestedLimit) && requestedLimit > 0 ? Math.min(requestedLimit, 100) : null;
   const conditions: string[] = [];
   const values: string[] = [];
 
@@ -17,10 +20,10 @@ export async function GET(request: NextRequest) {
 
   try {
     const result = await db.query({
-      text: `SELECT events.id, artists.slug AS artist_slug, artists.name AS artist, artists.genre, artists.agency, events.title, events.event_type AS type, events.event_date::text AS date, events.starts_at_utc, events.source_timezone, events.timezone_mode, events.status, events.source_url, events.tone FROM events JOIN artists ON artists.id = events.artist_id ${conditions.length ? `WHERE ${conditions.join(' AND ')}` : ''} ORDER BY events.event_date ASC, events.title ASC`,
+      text: `SELECT events.id, artists.slug AS artist_slug, artists.name AS artist, artists.genre, artists.agency, artists.latest_artwork_url AS artwork_url, artists.latest_artwork_source_url AS artwork_source_url, events.title, events.event_type AS type, events.event_date::text AS date, events.starts_at_utc, events.source_timezone, events.timezone_mode, events.status, events.source_url, events.tone FROM events JOIN artists ON artists.id = events.artist_id ${conditions.length ? `WHERE ${conditions.join(' AND ')}` : ''} ORDER BY events.event_date ASC, events.title ASC${limit ? ` LIMIT ${limit}` : ''}`,
       values,
     });
-    return NextResponse.json({ data: result.rows });
+    return NextResponse.json({ data: result.rows }, { headers: { 'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600' } });
   } catch {
     return NextResponse.json({ error: 'Unable to load events.' }, { status: 500 });
   }
@@ -41,6 +44,13 @@ export async function POST(request: NextRequest) {
       values: [body.artistSlug, body.title, body.type, body.date, body.startsAtUtc || null, body.sourceTimezone || null, body.timezoneMode || null, body.status || null, body.sourceUrl || null, body.tone || null],
     });
     if (!result.rowCount) return NextResponse.json({ error: 'Artist not found.' }, { status: 404 });
+    const artwork = await lookupArtworkFromSource(body.sourceUrl);
+    if (artwork?.artworkUrl) {
+      await db.query({
+        text: `UPDATE artists SET latest_artwork_url = $1, latest_artwork_source_url = $2, latest_artwork_synced_at = NOW() WHERE slug = $3 AND NOT EXISTS (SELECT 1 FROM events newer JOIN artists newer_artist ON newer_artist.id = newer.artist_id WHERE newer_artist.slug = $3 AND newer.event_date > $4::date AND newer.source_url IS NOT NULL)`,
+        values: [artwork.artworkUrl, artwork.sourceUrl || body.sourceUrl, body.artistSlug, body.date],
+      });
+    }
     return NextResponse.json({ data: result.rows[0] }, { status: 201 });
   } catch {
     return NextResponse.json({ error: 'Unable to create event.' }, { status: 500 });

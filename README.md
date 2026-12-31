@@ -1,4 +1,4 @@
-# COMEBACK NOTE
+# Kivynk
 
 Next.js App Router + HeroUI K-pop comeback calendar MVP.
 

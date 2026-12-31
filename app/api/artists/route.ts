@@ -1,12 +1,12 @@
 import { NextResponse } from 'next/server';
 import { db } from '../../lib/db';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 300;
 
 export async function GET() {
   try {
     const result = await db.query('SELECT slug, name, genre, agency, color_gradient, musicbrainz_id FROM artists ORDER BY name ASC');
-    return NextResponse.json({ data: result.rows });
+    return NextResponse.json({ data: result.rows }, { headers: { 'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600' } });
   } catch {
     return NextResponse.json({ error: 'Unable to load artists.' }, { status: 500 });
   }

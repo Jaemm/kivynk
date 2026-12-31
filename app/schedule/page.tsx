@@ -7,9 +7,15 @@ import { CurrentTime } from '../components/current-time';
 import { LanguageSwitcher } from '../components/language-switcher';
 import { useLanguage } from '../components/language-provider';
 
-type ScheduleEvent = { id: string; artist: string; title: string; type: string; genre: string; agency?: string; date: string; tone?: string; status: string };
+type ScheduleEvent = { id: string; artist: string; title: string; type: string; genre: string; agency?: string; date: string; endDate?: string; tone?: string; status: string; sourceUrl?: string; isConcert?: boolean };
+type KopisEvent = { kopis_id: string; title: string; event_kind: 'concert' | 'fan-event' | 'other'; start_date: string; end_date?: string; source_url?: string };
 type StatusFilter = 'all' | 'confirmed' | 'tentative' | 'cancelled';
 const dateKey = (date: Date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+const formatConcertRange = (start: string, end?: string) => {
+  const format = (value: string) => new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric' }).format(new Date(`${value}T00:00:00`));
+  const startLabel = format(start);
+  return end && end !== start ? `${startLabel} – ${format(end)}` : startLabel;
+};
 
 export default function SchedulePage() {
   const { t, months } = useLanguage();
@@ -19,19 +25,63 @@ export default function SchedulePage() {
   const [genre, setGenre] = useState('All');
   const [agency, setAgency] = useState('All');
   const [status, setStatus] = useState<StatusFilter>('all');
-  const [showPast, setShowPast] = useState(false);
+  const showPast = true;
+  const setShowPast = (_value: boolean | ((value: boolean) => boolean)) => undefined;
   const [selected, setSelected] = useState<ScheduleEvent | null>(null);
+  const [kopisEvents, setKopisEvents] = useState<ScheduleEvent[]>([]);
 
-  useEffect(() => { fetch('/api/events').then((response) => response.ok ? response.json() : Promise.reject()).then((payload: { data?: ScheduleEvent[] }) => setEvents(payload.data ?? [])).catch(() => undefined); }, []);
+  useEffect(() => {
+    const controller = new AbortController();
+    const from = `${dateKey(new Date(viewDate.getFullYear(), viewDate.getMonth(), 1))}`;
+    const to = `${dateKey(new Date(viewDate.getFullYear(), viewDate.getMonth() + 1, 0))}`;
+    fetch(`/api/events?from=${from}&to=${to}`, { signal: controller.signal })
+      .then((response) => response.ok ? response.json() : Promise.reject())
+      .then((payload: { data?: ScheduleEvent[] }) => setEvents(payload.data ?? []))
+      .catch((error: unknown) => { if (error instanceof DOMException && error.name === 'AbortError') return; setEvents([]); });
+    return () => controller.abort();
+  }, [viewDate]);
 
   const today = dateKey(new Date());
   const month = viewDate.getMonth();
   const year = viewDate.getFullYear();
   const monthKey = `${year}-${String(month + 1).padStart(2, '0')}`;
+  const monthEnd = new Date(year, month + 1, 0).getDate();
+  useEffect(() => {
+    const from = `${monthKey}-01`;
+    const to = `${monthKey}-${String(monthEnd).padStart(2, '0')}`;
+    const controller = new AbortController();
+    fetch(`/api/kopis/events?from=${from}&to=${to}`, { signal: controller.signal })
+      .then((response) => response.ok ? response.json() : Promise.reject())
+      .then((payload: { data?: KopisEvent[] }) => setKopisEvents((payload.data ?? []).map((event) => ({ id: `kopis-${event.kopis_id}`, artist: event.event_kind === 'fan-event' ? 'Fan event' : 'Concert', title: event.title, type: event.event_kind === 'fan-event' ? 'Fan event' : 'Concert', genre: 'K-pop', date: event.start_date, endDate: event.end_date, tone: 'pink', status: 'confirmed', sourceUrl: event.source_url, isConcert: true }))))
+      .catch((error: unknown) => { if (error instanceof DOMException && error.name === 'AbortError') return; setKopisEvents([]); });
+    return () => controller.abort();
+  }, [monthEnd, monthKey]);
+  useEffect(() => {
+    setKopisEvents((current) => current.map((event) => {
+      if (!event.isConcert || !event.endDate || event.endDate === event.date || event.title.includes(' · ')) return event;
+      return { ...event, title: `${event.title} · ${formatConcertRange(event.date, event.endDate)}` };
+    }));
+  }, [kopisEvents.length]);
   const genres = ['All', ...new Set(events.map((event) => event.genre).filter(Boolean))];
   const agencies = ['All', 'YG', 'JYP', 'SM', 'Other'];
-  const filtered = useMemo(() => events.filter((event) => (showPast || event.date >= today) && (!query || `${event.artist} ${event.title}`.toLowerCase().includes(query.toLowerCase())) && (genre === 'All' || event.genre === genre) && (agency === 'All' || event.agency === agency) && (status === 'all' || event.status === status)), [agency, events, genre, query, showPast, status, today]);
-  const monthEvents = filtered.filter((event) => event.date.startsWith(monthKey));
+  const allCalendarEvents = useMemo(() => [...events, ...kopisEvents], [events, kopisEvents]);
+  const filtered = useMemo(() => allCalendarEvents.filter((event) => (!query || `${event.artist} ${event.title}`.toLowerCase().includes(query.toLowerCase())) && (genre === 'All' || event.genre === genre) && (agency === 'All' || event.agency === agency) && (status === 'all' || event.status === status)), [agency, allCalendarEvents, genre, query, status]);
+  const monthEvents = filtered.flatMap((event) => {
+    if (!event.isConcert || !event.endDate || event.endDate === event.date) return event.date.startsWith(monthKey) ? [event] : [];
+    const expanded: ScheduleEvent[] = [];
+    const cursor = new Date(`${event.date}T00:00:00`);
+    const end = new Date(`${event.endDate}T00:00:00`);
+    while (cursor <= end) {
+      const date = dateKey(cursor);
+      if (date.startsWith(monthKey)) {
+        const rangePosition = date === event.date ? 'range-start' : date === event.endDate ? 'range-end' : 'range-middle';
+        const rangeDays = Math.round((end.getTime() - new Date(`${event.date}T00:00:00`).getTime()) / 86400000) + 1;
+        expanded.push({ ...event, date, tone: `${event.tone ?? 'pink'} ${rangePosition} range-${rangeDays}` });
+      }
+      cursor.setDate(cursor.getDate() + 1);
+    }
+    return expanded;
+  });
   const firstDay = (new Date(year, month, 1).getDay() + 6) % 7;
   const days = new Date(year, month + 1, 0).getDate();
   const cells = Array.from({ length: firstDay + days }, (_, index) => index < firstDay ? null : index - firstDay + 1);

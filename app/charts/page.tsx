@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { ChartContent } from './chart-content';
 
 export const metadata: Metadata = {
-  title: 'K-pop weekly chart · COMEBACK NOTE',
+  title: 'K-pop weekly chart · Kivynk',
   description: 'Explore this week\'s K-pop release chart and discover the artists leading the conversation.',
 };
 
