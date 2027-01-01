@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import type { Metadata } from 'next';
 import { Card } from '@heroui/react';
 import { db } from '../../lib/db';
 
@@ -7,6 +8,19 @@ type ConcertRow = { kopis_id: string; title: string; event_kind: 'concert' | 'fa
 const formatDate = (value: string) => new Intl.DateTimeFormat('en-US', { month: 'long', day: 'numeric', year: 'numeric' }).format(new Date(`${value}T00:00:00`));
 
 export const dynamic = 'force-dynamic';
+
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const { id } = await params;
+  const result = await db.query<{ title: string }>({ text: 'SELECT title FROM kopis_events WHERE kopis_id = $1 LIMIT 1', values: [id] });
+  const title = result.rows[0]?.title;
+  if (!title) return { title: 'Concert not found · Kivynk', robots: { index: false, follow: false } };
+  return {
+    title: `${title} · Kivynk`,
+    description: `${title} concert and fan event details, dates, venue, and official KOPIS source.` ,
+    keywords: ['Upcoming K-pop concerts', 'K-pop world tour dates'],
+    alternates: { canonical: `/en/concerts/${id}` },
+  };
+}
 
 export default async function ConcertDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;

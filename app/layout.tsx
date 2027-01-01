@@ -15,6 +15,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? 'https://kivynk.com'),
   title: 'Kivynk - K-pop calendar',
   description: 'Track K-pop comebacks, releases, concerts, and weekly charts in one calendar.',
+  keywords: ['K-pop comeback calendar 2027', 'Upcoming K-pop concerts', 'K-pop release schedule', 'aespa comeback schedule', 'K-pop world tour dates'],
   openGraph: {
     title: 'Kivynk - K-pop calendar',
     description: 'Track K-pop comebacks, releases, concerts, and weekly charts in one calendar.',
@@ -25,7 +26,7 @@ export const metadata: Metadata = {
     images: [{ url: '/opengraph-image', width: 1200, height: 630, alt: 'Kivynk - K-pop calendar' }],
   },
   twitter: { card: 'summary_large_image', title: 'Kivynk - K-pop calendar', description: 'Track K-pop comebacks, releases, concerts, and weekly charts in one calendar.', images: ['/opengraph-image'] },
-  alternates: { languages: { en: '/en', ko: '/ko' } },
+  alternates: { canonical: '/en', languages: { en: '/en', ko: '/ko' } },
   robots: { index: true, follow: true },
 };
 

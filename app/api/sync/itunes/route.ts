@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 
 export const dynamic = 'force-dynamic';
 
-type ItunesResult = { collectionId?: number; artistId?: number; collectionName?: string; artistName: string; releaseDate?: string; collectionType?: string; collectionViewUrl?: string; artistViewUrl?: string; artworkUrl100?: string; copyright?: string; primaryGenreName?: string };
+type ItunesResult = { collectionId?: number; artistId?: number; collectionName?: string; artistName: string; releaseDate?: string; collectionType?: string; trackCount?: number; collectionViewUrl?: string; artistViewUrl?: string; artworkUrl100?: string; copyright?: string; primaryGenreName?: string };
 
 function inferAgency(copyright?: string) {
   const value = copyright?.toLowerCase() ?? '';
@@ -25,6 +25,6 @@ export async function GET(request: NextRequest) {
     if (!response.ok) return NextResponse.json({ error: `iTunes returned ${response.status}.` }, { status: 502 });
     const payload = await response.json() as { results?: ItunesResult[] };
     if (entity === 'musicArtist') return NextResponse.json({ data: (payload.results ?? []).map((item) => ({ id: String(item.artistId), name: item.artistName, genre: item.primaryGenreName ?? 'K-Pop', sourceUrl: item.artistViewUrl })) });
-    return NextResponse.json({ data: (payload.results ?? []).map((item) => ({ id: String(item.collectionId), title: item.collectionName, artist: item.artistName, date: item.releaseDate?.slice(0, 10), type: item.collectionType ?? 'Album', sourceUrl: item.collectionViewUrl, artworkUrl: item.artworkUrl100, copyright: item.copyright, agency: inferAgency(item.copyright) })) });
+    return NextResponse.json({ data: (payload.results ?? []).map((item) => ({ id: String(item.collectionId), title: item.collectionName, artist: item.artistName, date: item.releaseDate?.slice(0, 10), type: item.collectionType === 'Album' && item.trackCount === 1 ? 'Single' : item.collectionType ?? 'Album', sourceUrl: item.collectionViewUrl, artworkUrl: item.artworkUrl100, copyright: item.copyright, agency: inferAgency(item.copyright) })) });
   } catch { return NextResponse.json({ error: 'Unable to reach iTunes Search.' }, { status: 502 }); }
 }

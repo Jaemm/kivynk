@@ -1,4 +1,4 @@
-export type EventStatus = 'confirmed' | 'tentative' | 'cancelled';
+export type EventStatus = 'confirmed' | 'cancelled';
 export type EventTimezoneMode = 'date' | 'datetime';
 
 export type ReleaseEvent = {

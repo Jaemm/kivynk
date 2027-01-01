@@ -9,13 +9,13 @@ type NavIconName = 'home' | 'directory' | 'schedule' | 'concerts' | 'charts';
 function NavIcon({ name }: { name: NavIconName }) {
   const paths = {
     home: <><path d="m4 10 8-6 8 6" /><path d="M5.5 9.5V20h13V9.5" /></>,
-    directory: <><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9L12 3Z" /></>,
+    directory: <><circle cx="12" cy="8" r="4" /><path d="M5 21a7 7 0 0 1 14 0" /></>,
     schedule: <><rect x="4" y="5" width="16" height="15" rx="2" /><path d="M8 3v4M16 3v4M4 10h16" /></>,
-    concerts: <><path d="M4 8.5 12 4l8 4.5v7L12 20l-8-4.5v-7Z" /><path d="m8 10 4 2.3 4-2.3M12 12.3V17" /></>,
-    charts: <><path d="M9 18V5l10-2v13" /><circle cx="6" cy="18" r="3" /><circle cx="16" cy="16" r="3" /></>,
+    concerts: <><path d="M5 6h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2Z" /><path d="M7 6v12M17 6v12M3 10h4M17 10h4M3 14h4M17 14h4" /></>,
+    charts: <><path d="M5 20V17M10 20V13M15 20V9M20 20V4" /><path d="M3 20h18" /></>,
   }[name];
 
-  return <svg className="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths}</svg>;
+  return <svg className="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths}</svg>;
 }
 
 export function PublicSidebar() {

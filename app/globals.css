@@ -89,13 +89,57 @@ button.button.button--primary:not([class*="bg-primary"]){color:var(--apple-ink) 
 .apple-glass .button{flex:none !important;white-space:nowrap !important;min-width:142px}
 .apple-glass .button--sm:first-of-type{min-width:72px}
 main#top>section:first-child .button{min-width:180px;white-space:nowrap}
-.mobile-nav{position:fixed;z-index:40;right:0;bottom:0;left:0;display:grid;grid-template-columns:repeat(4,1fr);padding:8px max(12px,env(safe-area-inset-left)) calc(8px + env(safe-area-inset-bottom));border-top:1px solid var(--apple-line);background:rgba(255,255,255,.88);backdrop-filter:saturate(180%) blur(18px);-webkit-backdrop-filter:saturate(180%) blur(18px)}
-.mobile-nav-item{display:flex;min-width:0;flex-direction:column;align-items:center;gap:3px;color:var(--apple-secondary);font-size:9px;font-weight:700;white-space:nowrap}
+.mobile-nav{position:fixed;z-index:40;right:0;bottom:0;left:0;display:grid;grid-template-columns:repeat(5,1fr);padding:8px max(12px,env(safe-area-inset-left)) calc(8px + env(safe-area-inset-bottom));border-top:1px solid var(--apple-line);background:rgba(255,255,255,.88);backdrop-filter:saturate(180%) blur(18px);-webkit-backdrop-filter:saturate(180%) blur(18px)}
+.mobile-nav-item{display:flex;min-width:0;min-height:44px;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--apple-secondary);font-size:11px;font-weight:700;white-space:nowrap}
 .mobile-nav-icon{font-size:18px;line-height:1;color:var(--apple-ink)}
-.mobile-nav-svg{width:19px;height:19px;color:var(--apple-ink)}
-.mobile-nav-item:hover,.mobile-nav-item:focus-visible{color:var(--brand-primary)}
+.mobile-nav-svg{width:20px;height:20px;color:currentColor}
+.mobile-nav-item:hover,.mobile-nav-item:focus-visible,.mobile-nav-item-active{color:var(--brand-primary)}
+.mobile-nav-item-active .mobile-nav-svg{stroke-width:2.2}
 @media(min-width:768px){.mobile-nav{display:none!important}body{padding-bottom:0}}
 @media(max-width:767px){body{padding-bottom:72px}}
+.artist-detail-page{padding-bottom:96px}
+.artist-detail-card{min-width:0}
+.artist-detail-hero-content{min-width:0}
+.artist-detail-body{min-width:0}
+@media(max-width:767px){
+  .site-content>footer{padding-bottom:calc(88px + env(safe-area-inset-bottom))}
+  .artist-detail-page{padding-top:24px!important;padding-bottom:104px}
+  .artist-detail-card{margin-top:18px!important;border-radius:20px!important}
+  .artist-detail-hero{min-height:220px!important;padding:20px!important}
+  .artist-detail-hero-content h1{font-size:clamp(38px,12vw,54px);line-height:.95}
+  .artist-detail-hero-content>div{margin-top:10px}
+  .artist-detail-body{padding:20px!important}
+  .artist-detail-heading{align-items:flex-start;gap:14px;margin-bottom:20px!important}
+  .artist-detail-heading h2{font-size:25px}
+  .artist-detail-heading a{flex:none;padding-top:5px;font-size:12px}
+  .artist-schedule-filters{margin-bottom:18px!important;padding:12px!important}
+  .artist-schedule-filters input,.artist-schedule-select{min-height:44px!important;height:44px!important}
+  .artist-schedule-filters{grid-template-columns:1fr 1fr}
+  .artist-schedule-filters>div:first-child{grid-column:1/-1}
+  .artist-detail-body article h3{font-size:20px}
+  .artist-detail-body article{padding:16px!important}
+}
+
+/* Keep all home cards reachable on narrow screens through horizontal swipe. */
+@media(max-width:640px){
+  .home-dashboard .dashboard-now-grid{display:flex;gap:10px;overflow-x:auto;padding:2px 1px 10px;scroll-snap-type:x proximity}
+  .home-dashboard .dashboard-now-card{display:flex;min-width:215px;scroll-snap-align:start}
+  .home-dashboard .dashboard-now-card:last-child{display:flex}
+  .home-dashboard,.home-dashboard-grid{min-width:0;max-width:100%;overflow-x:clip}
+  .home-dashboard .dashboard-now-grid,.home-dashboard .dashboard-kopis-grid{min-width:0;max-width:100%}
+  .home-dashboard .dashboard-schedule-grid{display:flex;min-width:0;max-width:100%;overflow-x:auto}
+  .home-dashboard .dashboard-schedule-card{flex:0 0 112px}
+  .site-content>footer{padding-bottom:calc(88px + env(safe-area-inset-bottom))!important}
+}
+
+@media(max-width:767px){
+  /* Filter chips need a full-size touch target even when their label is short. */
+  main.min-h-screen.py-10>.wrap>.mb-5 button{min-width:44px;min-height:44px}
+}
+
+@media(min-width:768px){
+  .dashboard-schedule-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
 .home-brand{display:none;width:max-content;align-items:center;gap:9px;margin-bottom:22px;color:var(--apple-ink);font-family:var(--font-brico),var(--font-inter),sans-serif;font-size:17px;font-weight:900;letter-spacing:-.05em;text-decoration:none}.home-brand svg{width:32px;height:32px;filter:drop-shadow(0 5px 10px rgba(0,0,0,.14));transition:transform .2s ease}.home-brand:hover svg{transform:rotate(-8deg) scale(1.05)}
 @media(max-width:767px){.home-brand{display:flex}}
 .ad-slot{display:grid;min-height:90px;width:min(100%,728px);margin:28px auto;place-items:center;border:0;background:transparent;color:rgba(29,29,31,.38);font-size:9px;font-weight:700;letter-spacing:.16em;text-transform:uppercase}
@@ -179,3 +223,257 @@ main.min-h-screen.py-10>.wrap>nav.mb-10>a:first-child{font-size:0}main.min-h-scr
 .dashboard-schedule-card strong{line-height:1.1}
 .dashboard-schedule-card span{margin-top:0;line-height:1.35}
 @media(max-width:767px){.home-dashboard{gap:28px}.dashboard-youtube-section,.dashboard-kopis-section{margin-top:0}}
+
+@media(max-width:767px){
+  .mobile-calendar{min-width:0;max-width:100%;overflow:hidden}
+  .mobile-calendar-events{min-width:0;max-width:100%;overflow:hidden}
+  .mobile-calendar-events .event-card.range-start,
+  .mobile-calendar-events .event-card.range-start.range-2,
+  .mobile-calendar-events .event-card.range-start.range-3,
+  .mobile-calendar-events .event-card.range-start.range-4{
+    width:100%!important;
+    margin-left:0;
+  }
+  .desktop-calendar{display:none}
+  .mobile-calendar{display:block}
+  .mobile-calendar-dates{display:flex;gap:8px;overflow-x:auto;padding:2px 1px 10px;scroll-snap-type:x proximity}
+  .mobile-calendar-date{position:relative;display:grid;min-width:58px;min-height:62px;place-items:center;align-content:center;gap:3px;border:1px solid var(--apple-line);border-radius:14px;background:#fff;color:var(--apple-ink);scroll-snap-align:start}
+  .mobile-calendar-date small{font-size:9px;font-weight:800;color:var(--apple-secondary)}
+  .mobile-calendar-date strong{font-size:20px;line-height:1}
+  .mobile-calendar-date.selected{border-color:var(--brand-primary);background:var(--brand-primary-soft);color:var(--brand-primary-dark)}
+  .mobile-calendar-month{border:1px solid var(--apple-line);border-radius:22px;background:#f5f5f7;padding:16px}
+  .mobile-calendar-weekdays,.mobile-calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+  .mobile-calendar-weekdays{margin-bottom:8px;color:var(--apple-secondary);font-size:9px;font-weight:800;text-align:center}
+  .mobile-calendar-day{position:relative;display:grid;min-height:38px;place-items:center;border:0;border-radius:999px;background:transparent;color:var(--apple-ink)}
+  .mobile-calendar-day strong{font-size:14px;font-weight:600;line-height:1}
+  .mobile-calendar-day.empty{pointer-events:none}
+  .mobile-calendar-day.today{background:var(--brand-primary);color:#fff;box-shadow:0 4px 10px rgba(255,45,85,.22)}
+  .mobile-calendar-day.selected:not(.today){background:#fff;border:1px solid var(--brand-primary);color:var(--brand-primary-dark)}
+  .mobile-calendar-day i{position:absolute;bottom:3px;width:4px;height:4px;border-radius:999px;background:var(--brand-primary)}
+  .mobile-calendar-day.today i{background:#fff}
+  .mobile-calendar-events{margin-top:20px}
+  .mobile-calendar-events h2{margin:0 0 12px;font-size:20px;font-weight:900;letter-spacing:-.04em}
+  .mobile-calendar-events .event-card{display:grid;gap:4px;margin-top:8px;border-left:6px solid var(--brand-primary);background:#fff;color:var(--apple-ink);box-shadow:0 8px 20px rgba(15,23,42,.05)}
+  .mobile-calendar-events .event-card strong{color:var(--brand-primary);font-size:12px;text-transform:uppercase}
+  .mobile-calendar-events .event-card span{color:var(--apple-secondary);font-size:12px;opacity:1}
+  .mobile-calendar-date.today{box-shadow:0 0 0 2px rgba(255,45,85,.12)}
+  .mobile-calendar-date i{position:absolute;right:8px;bottom:7px;width:5px;height:5px;border-radius:999px;background:var(--brand-primary)}
+  .mobile-calendar-events{display:grid;gap:8px;margin-top:8px;padding:14px;border:1px solid var(--apple-line);border-radius:16px;background:#fff}
+  .mobile-calendar-events p{margin:4px;color:var(--apple-secondary);font-size:13px}
+  .mobile-calendar-events .event-card{margin:0;min-height:54px;padding:10px 12px}
+  .mobile-calendar-events .event-card strong{font-size:12px}
+  .mobile-calendar-events .event-card span{display:block;font-size:11px}
+  .calendar-grid{min-width:0;grid-template-columns:repeat(7,minmax(0,1fr))}
+  .calendar-cell{min-height:78px;padding:7px 3px}
+  .calendar-cell .event-card{min-height:26px;margin-top:6px;padding:5px 3px;border-radius:7px}
+  .calendar-cell .event-card strong{font-size:9px;line-height:1.1}
+  .calendar-cell .event-card span{display:none}
+  .min-h-screen .mb-5 button{min-height:44px}
+  .min-h-screen .mb-5 input{height:44px}
+  .min-h-screen .mb-8>div:last-child button{height:44px!important;min-width:44px!important}
+  .dashboard-now-grid{display:flex;gap:10px;overflow-x:auto;padding:2px 1px 8px;scroll-snap-type:x proximity}
+  .dashboard-now-grid .dashboard-now-card{display:flex;min-width:215px;scroll-snap-align:start}
+  .dashboard-now-grid .dashboard-now-card:last-child{display:flex}
+}
+
+/* Admin workspace: keep forms and action rows usable on narrow screens. */
+@media(max-width:767px){
+  main.min-h-screen.py-12{padding:24px 0 104px!important}
+  main.min-h-screen.py-12>.wrap{width:calc(100% - 24px)!important;max-width:600px}
+  main.min-h-screen.py-12>.wrap>.mb-8{align-items:stretch;flex-direction:column;gap:14px;margin-bottom:20px!important}
+  main.min-h-screen.py-12>.wrap>.mb-8 h1{font-size:32px;line-height:1}
+  main.min-h-screen.py-12>.wrap>.mb-8>span{align-self:flex-start}
+  main.min-h-screen.py-12>.wrap>.mb-6{display:grid;width:100%;grid-template-columns:1fr 1fr;margin-bottom:16px!important}
+  main.min-h-screen.py-12>.wrap>.mb-6 button{min-height:44px;padding:10px 8px}
+  main.min-h-screen.py-12 .apple-card{border-radius:18px;box-shadow:0 8px 24px rgba(15,23,42,.06)}
+  main.min-h-screen.py-12 .apple-card>.p-6{padding:16px!important}
+  main.min-h-screen.py-12 form{grid-template-columns:1fr!important;gap:12px}
+  main.min-h-screen.py-12 form input,
+  main.min-h-screen.py-12 form select{min-height:44px!important;height:44px!important;max-width:none!important}
+  main.min-h-screen.py-12 form>div{min-width:0;flex-wrap:wrap}
+  main.min-h-screen.py-12 form>div>.button{min-height:44px}
+  main.min-h-screen.py-12 .apple-card h2{font-size:22px;line-height:1.1}
+  main.min-h-screen.py-12 .apple-card h3{font-size:16px}
+  main.min-h-screen.py-12 .divide-y>div{align-items:flex-start;flex-wrap:wrap;gap:8px}
+  main.min-h-screen.py-12 .divide-y>div>button{min-height:44px}
+  main.min-h-screen.py-12 .divide-y>div>div{min-width:0;flex-basis:calc(100% - 8px)}
+  main.min-h-screen.py-12 .divide-y>div>div~button{margin-left:auto}
+}
+.mobile-calendar{display:none}
+@media(max-width:767px){.mobile-calendar{display:block}}
+
+/* Keep image-backed feed cards equal-sized even when artwork has a wide intrinsic ratio. */
+.dashboard-now-card{min-width:0}
+.dashboard-now-detail{width:100%;min-width:0}
+.dashboard-now-image{max-width:calc(100% - 24px)}
+@media(max-width:640px){.dashboard-now-card{flex:0 0 215px;min-width:215px}}
+
+@media(max-width:767px){
+  .home-dashboard-grid,
+  .home-dashboard-grid>div,
+  .dashboard-chart-card,
+  .dashboard-chart-card .p-6,
+  .dashboard-chart-viewport,
+  .dashboard-chart-list,
+  .dashboard-chart-row{
+    min-width:0;
+    max-width:100%;
+  }
+
+  .dashboard-chart-card,
+  .dashboard-chart-card .p-6,
+  .dashboard-chart-viewport{
+    width:100%;
+  }
+
+  .dashboard-chart-card,
+  .dashboard-chart-viewport{
+    overflow:hidden;
+  }
+
+  .dashboard-chart-row{
+    grid-template-columns:30px 24px minmax(0,1fr) 42px;
+    gap:6px;
+  }
+
+  .dashboard-chart-copy,
+  .dashboard-chart-score{
+    min-width:0;
+    overflow:hidden;
+  }
+
+  .dashboard-chart-copy strong,
+  .dashboard-chart-copy small,
+  .dashboard-chart-score{
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+  }
+
+  .dashboard-chart-copy strong{font-size:11px}
+  .dashboard-chart-copy small{font-size:9px}
+  .dashboard-chart-score{font-size:9px}
+}
+
+/* Visual hierarchy: keep the calendar ahead of the supporting dashboard modules. */
+.home-dashboard>.dashboard-upcoming-heading{order:1}
+.home-dashboard>.dashboard-schedule-grid{order:2}
+.home-dashboard>.home-dashboard-grid{order:3}
+.home-dashboard>.dashboard-youtube-section{order:4}
+.home-dashboard>.dashboard-kopis-section{order:5}
+
+/* Reduce the generic AI-card feel and improve artwork/text contrast. */
+.dashboard-now-card{
+  border-radius:12px;
+  background:#626872;
+  box-shadow:0 6px 18px rgba(15,23,42,.09);
+}
+.dashboard-now-card:hover{box-shadow:0 10px 22px rgba(15,23,42,.13)}
+.dashboard-now-card small{background:rgba(0,0,0,.32)}
+.dashboard-now-card strong{color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.3)}
+.dashboard-now-detail{
+  display:-webkit-box;
+  max-width:100%;
+  white-space:normal;
+  -webkit-box-orient:vertical;
+  -webkit-line-clamp:2;
+}
+.dashboard-chart-card{border-radius:14px;box-shadow:0 8px 22px rgba(54,25,35,.12)}
+.dashboard-schedule-card{border-radius:10px;box-shadow:0 4px 12px rgba(15,23,42,.04)}
+.dashboard-kopis-card{border-radius:12px;box-shadow:0 6px 18px rgba(15,23,42,.08)}
+.concert-card{border-radius:12px;box-shadow:0 5px 16px rgba(15,23,42,.05)}
+.artist-detail-card{border-radius:18px!important;box-shadow:0 8px 22px rgba(15,23,42,.07)!important}
+.artist-detail-hero{min-height:240px!important}
+.artist-detail-body{padding:24px!important}
+@media(max-width:767px){
+  .artist-detail-hero{min-height:180px!important}
+  .artist-detail-body{padding:18px!important}
+}
+
+/* Upcoming schedules use the same card language as the other dashboard sections. */
+.dashboard-schedule-grid{gap:14px}
+.dashboard-schedule-card{
+  position:relative;
+  min-height:132px;
+  align-content:start;
+  border:1px solid #e3e6eb!important;
+  border-radius:12px;
+  background:#fff!important;
+  padding:15px 13px;
+  box-shadow:0 6px 16px rgba(15,23,42,.06);
+  transition:border-color .2s ease,box-shadow .2s ease,transform .2s ease;
+}
+.dashboard-schedule-card:hover{
+  border-color:#ffb8c4!important;
+  box-shadow:0 10px 22px rgba(15,23,42,.1);
+  transform:none;
+}
+.dashboard-schedule-card small{
+  color:var(--apple-secondary);
+  font-size:10px;
+  font-weight:800;
+  letter-spacing:.04em;
+}
+.dashboard-schedule-card strong{
+  margin-top:2px;
+  color:var(--apple-ink);
+  font-size:22px;
+  line-height:1.1;
+}
+.dashboard-schedule-card span{
+  display:-webkit-box;
+  overflow:hidden;
+  min-height:36px;
+  margin-top:13px;
+  border-radius:8px;
+  background:#f4f5f7!important;
+  padding:9px 8px;
+  color:var(--apple-ink);
+  font-size:10px;
+  line-height:1.35;
+  text-align:left;
+  -webkit-box-orient:vertical;
+  -webkit-line-clamp:2;
+}
+.dashboard-schedule-card.today{
+  border-color:#ffb8c4!important;
+  background:#fff0f3!important;
+}
+.dashboard-schedule-card.today small,
+.dashboard-schedule-card.today strong{color:var(--brand-primary)}
+.dashboard-schedule-card.today span{background:#fff8f9!important}
+@media(max-width:640px){
+  .dashboard-schedule-card{min-height:126px;padding:13px 11px}
+  .dashboard-schedule-card strong{font-size:20px}
+}
+
+/* Keep overlapping concert ranges inside their start-date cell on desktop. */
+.desktop-calendar .calendar-cell{
+  min-width:0;
+  overflow:hidden;
+}
+.desktop-calendar .calendar-cell .event-card,
+.desktop-calendar .calendar-cell .event-card.range-start,
+.desktop-calendar .calendar-cell .event-card.range-start.range-2,
+.desktop-calendar .calendar-cell .event-card.range-start.range-3,
+.desktop-calendar .calendar-cell .event-card.range-start.range-4{
+  box-sizing:border-box;
+  display:block;
+  width:100%!important;
+  max-width:100%;
+  min-width:0;
+  margin-left:0!important;
+}
+.desktop-calendar .calendar-cell .event-card.range-middle,
+.desktop-calendar .calendar-cell .event-card.range-end{
+  display:none;
+}
+.desktop-calendar .calendar-cell .event-card strong,
+.desktop-calendar .calendar-cell .event-card span{
+  display:block;
+  max-width:100%;
+  min-width:0;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}

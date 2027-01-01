@@ -6,7 +6,7 @@ import { ArtistsPageHeader } from './artists-page-header';
 import { PublicHeader } from '../components/public-header';
 
 export const dynamic = 'force-dynamic';
-export const metadata: Metadata = { title: 'K-pop artists - Kivynk', description: 'Browse K-pop artists and discover their upcoming releases, concerts, and comeback schedules.' };
+export const metadata: Metadata = { title: 'K-pop artists - Kivynk', description: 'Browse K-pop artists and discover their upcoming releases, concerts, and comeback schedules.', keywords: ['aespa comeback schedule', 'K-pop release schedule'] };
 
 async function getArtists(): Promise<DirectoryArtist[]> {
   try {
