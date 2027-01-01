@@ -6,7 +6,7 @@ export const dynamic = 'force-dynamic';
 
 type ReleaseGroup = { id: string; title: string; 'first-release-date'?: string; 'primary-type'?: string };
 type MusicBrainzArtist = { id: string; name: string };
-type ItunesAlbum = { collectionId?: number; collectionName?: string; releaseDate?: string; collectionType?: string; trackCount?: number; collectionViewUrl?: string; artworkUrl100?: string; copyright?: string };
+type ItunesAlbum = { collectionId?: number; collectionName?: string; artistName?: string; releaseDate?: string; collectionType?: string; trackCount?: number; collectionViewUrl?: string; artworkUrl100?: string; copyright?: string };
 type YouTubeItem = { id?: string | { videoId?: string }; snippet?: { title?: string; publishedAt?: string; channelTitle?: string; channelId?: string; thumbnails?: { high?: { url?: string }; medium?: { url?: string } }; resourceId?: { videoId?: string } }; contentDetails?: { videoId?: string; relatedPlaylists?: { uploads?: string } }; statistics?: { viewCount?: string } };
 
 const musicBrainzHeaders = {
@@ -15,6 +15,7 @@ const musicBrainzHeaders = {
 };
 
 const wait = (milliseconds: number) => new Promise((resolve) => setTimeout(resolve, milliseconds));
+const normalizeArtistName = (value: string) => value.normalize('NFKC').trim().replace(/\s+/g, ' ').toLocaleLowerCase();
 
 async function resolveMusicBrainzId(name: string) {
   const query = new URLSearchParams({ query: `artist:${name}`, fmt: 'json', limit: '10' });
@@ -42,10 +43,10 @@ async function syncItunesArtist(artist: { id: string; name: string }) {
   const payload = await response.json() as { results?: ItunesAlbum[] };
   let count = 0;
   for (const album of payload.results ?? []) {
-    if (!album.collectionId || !album.collectionName) continue;
+    if (!album.collectionId || !album.collectionName || !album.artistName || normalizeArtistName(album.artistName) !== normalizeArtistName(artist.name)) continue;
     const releaseDate = album.releaseDate?.slice(0, 10);
     const artworkUrl = album.artworkUrl100?.replace(/\/\d+x\d+(?:bb|-75)?\./, '/600x600bb.');
-    const albumType = album.collectionType === 'Album' && album.trackCount === 1 ? 'Single' : album.collectionType ?? 'Album';
+    const albumType = album.collectionType === 'Single' || album.trackCount === 1 || /\s-\sSingle$/i.test(album.collectionName) ? 'Single' : album.collectionType ?? 'Album';
     await db.query({ text: `INSERT INTO itunes_albums (collection_id, artist_id, title, release_date, album_type, source_url, artwork_url, copyright, synced_at, updated_at) VALUES ($1,$2,$3,$4::date,$5,$6,$7,$8,NOW(),NOW()) ON CONFLICT (collection_id) DO UPDATE SET artist_id=EXCLUDED.artist_id,title=EXCLUDED.title,release_date=EXCLUDED.release_date,album_type=EXCLUDED.album_type,source_url=EXCLUDED.source_url,artwork_url=EXCLUDED.artwork_url,copyright=EXCLUDED.copyright,synced_at=NOW(),updated_at=NOW()`, values: [String(album.collectionId), artist.id, album.collectionName, releaseDate || null, albumType, album.collectionViewUrl || null, artworkUrl || null, album.copyright || null] });
     if (releaseDate) {
       const eventType = albumType === 'Single' ? 'Single release' : albumType === 'Album' ? 'Album release' : `${albumType} release`;
