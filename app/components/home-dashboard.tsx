@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState, type RefObject } from 'react';
 import { Card, CardContent } from '@heroui/react';
 import { usePathname } from 'next/navigation';
 import { AdSlot } from './ad-slot';
@@ -22,6 +22,31 @@ type ScheduleDay = { date: string; events: EventResult[] };
 type KopisEvent = { kopis_id: string; title: string; event_kind: 'concert' | 'fan-event' | 'other'; start_date: string; end_date?: string; venue?: string; city?: string; poster_url?: string; source_url?: string };
 type PopularVideo = { videoId: string; title: string; channelTitle: string; thumbnailUrl: string | null; watchUrl: string; viewCount: number };
 const localDateKey = (date: Date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+const advanceOffset = (current: number, length: number, pageSize: number) => current + pageSize >= length ? 0 : current + pageSize;
+
+function useVisibleItemCount(ref: RefObject<HTMLElement | null>, direction: 'horizontal' | 'vertical', fallback: number, refreshKey = 0) {
+  const [count, setCount] = useState(fallback);
+
+  useEffect(() => {
+    const element = ref.current;
+    if (!element) return undefined;
+    const measure = () => {
+      const firstItem = element.firstElementChild as HTMLElement | null;
+      if (!firstItem) return;
+      const style = window.getComputedStyle(element);
+      const gap = Number.parseFloat(direction === 'horizontal' ? style.columnGap : style.rowGap) || 0;
+      const itemSize = direction === 'horizontal' ? firstItem.getBoundingClientRect().width : firstItem.getBoundingClientRect().height;
+      const containerSize = direction === 'horizontal' ? element.clientWidth : element.clientHeight;
+      if (itemSize > 0 && containerSize > 0) setCount(Math.max(1, Math.floor((containerSize + gap) / (itemSize + gap))));
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [direction, ref, refreshKey]);
+
+  return count;
+}
 
 export function HomeDashboard() {
   const pathname = usePathname();
@@ -38,6 +63,14 @@ export function HomeDashboard() {
   const [popularVideos, setPopularVideos] = useState<PopularVideo[]>([]);
   const [videoOffset, setVideoOffset] = useState(0);
   const [videoPaused, setVideoPaused] = useState(false);
+  const chartViewportRef = useRef<HTMLDivElement>(null);
+  const nowGridRef = useRef<HTMLDivElement>(null);
+  const kopisGridRef = useRef<HTMLDivElement>(null);
+  const videoGridRef = useRef<HTMLDivElement>(null);
+  const chartPageSize = useVisibleItemCount(chartViewportRef, 'vertical', 4, chart.length);
+  const nowPageSize = useVisibleItemCount(nowGridRef, 'horizontal', 3, feedCards.length);
+  const kopisPageSize = useVisibleItemCount(kopisGridRef, 'horizontal', 4, kopisEvents.length);
+  const videoPageSize = useVisibleItemCount(videoGridRef, 'horizontal', 4, popularVideos.length);
 
   useEffect(() => {
     fetch('/api/events').then((response) => response.ok ? response.json() : Promise.reject()).then((payload: { data?: EventResult[] }) => {
@@ -91,37 +124,38 @@ export function HomeDashboard() {
 
   useEffect(() => {
     if (nowPaused || feedCards.length < 2) return undefined;
-    const timer = window.setInterval(() => setNowOffset((current) => (current + 1) % feedCards.length), 4200);
+    const timer = window.setInterval(() => setNowOffset((current) => advanceOffset(current, feedCards.length, nowPageSize)), 4200);
     return () => window.clearInterval(timer);
-  }, [feedCards.length, nowPaused]);
+  }, [feedCards.length, nowPageSize, nowPaused]);
 
   useEffect(() => {
     if (chartPaused || chart.length <= 4) return undefined;
-    const timer = window.setInterval(() => setChartOffset((current) => (current + 1) % chart.length), 3200);
+    const timer = window.setInterval(() => setChartOffset((current) => advanceOffset(current, chart.length, chartPageSize)), 3200);
     return () => window.clearInterval(timer);
-  }, [chart.length, chartPaused]);
+  }, [chart.length, chartPageSize, chartPaused]);
 
   useEffect(() => {
     if (kopisPaused || kopisEvents.length <= 4) return undefined;
-    const timer = window.setInterval(() => setKopisOffset((current) => (current + 1) % kopisEvents.length), 4200);
+    const timer = window.setInterval(() => setKopisOffset((current) => advanceOffset(current, kopisEvents.length, kopisPageSize)), 4200);
     return () => window.clearInterval(timer);
-  }, [kopisEvents.length, kopisPaused]);
+  }, [kopisEvents.length, kopisPageSize, kopisPaused]);
 
   useEffect(() => {
     if (videoPaused || popularVideos.length <= 4) return undefined;
-    const timer = window.setInterval(() => setVideoOffset((current) => (current + 1) % popularVideos.length), 4200);
+    const timer = window.setInterval(() => setVideoOffset((current) => advanceOffset(current, popularVideos.length, videoPageSize)), 4200);
     return () => window.clearInterval(timer);
-  }, [popularVideos.length, videoPaused]);
+  }, [popularVideos.length, videoPageSize, videoPaused]);
 
   if (pathname !== '/' && pathname !== '/en' && pathname !== '/ko') return null;
-  const visibleNowCards = feedCards.length ? [0, 1, 2].map((index) => feedCards[(nowOffset + index) % feedCards.length]) : [];
-  const visibleKopisEvents = [0, 1, 2, 3].map((index) => kopisEvents[(kopisOffset + index) % kopisEvents.length]).filter(Boolean);
-  const visiblePopularVideos = [0, 1, 2, 3].map((index) => popularVideos[(videoOffset + index) % popularVideos.length]).filter(Boolean);
+  const visibleNowCards = feedCards.length ? Array.from({ length: Math.min(nowPageSize, feedCards.length) }, (_, index) => feedCards[(nowOffset + index) % feedCards.length]) : [];
+  const visibleKopisEvents = Array.from({ length: Math.min(kopisPageSize, kopisEvents.length) }, (_, index) => kopisEvents[(kopisOffset + index) % kopisEvents.length]).filter(Boolean);
+  const visiblePopularVideos = Array.from({ length: Math.min(videoPageSize, popularVideos.length) }, (_, index) => popularVideos[(videoOffset + index) % popularVideos.length]).filter(Boolean);
   const upcomingDays = releaseScheduleDays.map((day) => ({
     ...day,
     events: [...day.events, ...kopisEvents.filter((event) => event.start_date === day.date).map((event) => ({
-      artist: event.event_kind === 'fan-event' ? 'Fan event' : 'Concert',
-      title: `${event.title}${event.end_date && event.end_date !== event.start_date ? ` · ${event.start_date} — ${event.end_date}` : ''}`,
+      artist: event.title,
+      title: event.title,
+      type: event.event_kind === 'fan-event' ? 'Fan event' : 'Concert',
       date: event.start_date,
     }))],
   }));
@@ -140,13 +174,13 @@ export function HomeDashboard() {
       <span>Kivynk</span>
     </Link>
     <div className="home-dashboard-grid">
-      <div><div className="dashboard-heading"><h1>Release chart</h1><Link href="/charts">View all</Link></div><Card className="dashboard-chart-card" onMouseEnter={() => setChartPaused(true)} onMouseLeave={() => setChartPaused(false)}><CardContent className="p-6 sm:p-7"><div className="dashboard-chart-top"><span>CURATED FROM DATABASE</span><span>TOP {Math.min(chart.length, 10)}</span></div><div className="dashboard-chart-viewport"><div className="dashboard-chart-list" style={{ transform: `translateY(-${chartOffset * 48}px)` }}>{chart.map((item) => <a className="dashboard-chart-row" href={item.sourceUrl ?? '/charts'} target={item.sourceUrl ? '_blank' : undefined} rel={item.sourceUrl ? 'noreferrer' : undefined} key={`${item.rank}-${item.artist}`}><span className="dashboard-cover">{item.artworkUrl ? <img src={item.artworkUrl} alt="" /> : item.artist.slice(0, 2)}</span><span className="dashboard-rank"><strong>{item.rank}</strong><small>DB</small></span><div className="dashboard-chart-copy"><strong>{item.artist}</strong><small>{item.title}</small></div><span className="dashboard-chart-score">TOP {item.rank}</span></a>)}</div></div></CardContent></Card></div>
-      <div><div className="dashboard-heading"><h2>What's new</h2><Link href="/schedule">View all</Link></div><div className="dashboard-now-grid" onMouseEnter={() => setNowPaused(true)} onMouseLeave={() => setNowPaused(false)}>{visibleNowCards.map((card, index) => <a href={card.sourceUrl ?? '/schedule'} target={card.sourceUrl ? '_blank' : undefined} rel={card.sourceUrl ? 'noreferrer' : undefined} className="dashboard-now-card" style={{ animationDelay: `${index * 70}ms` }} key={`${card.index}-${nowOffset}`}><small>{card.tag}</small><strong>{card.title}</strong><span className="dashboard-now-detail">{card.detail}</span>{card.image ? <img className="dashboard-now-art dashboard-now-image" src={card.image} alt={`${card.title} artwork`} /> : <span className={`dashboard-now-art bg-gradient-to-br ${card.tone}`}>{card.title.slice(0, 2).toUpperCase()}</span>}<span className="dashboard-now-credit">Provided courtesy of iTunes</span><b>{card.index}</b></a>)}</div></div>
+      <div><div className="dashboard-heading"><h1>Release chart</h1><Link href="/charts">View all</Link></div><Card className="dashboard-chart-card" onMouseEnter={() => setChartPaused(true)} onMouseLeave={() => setChartPaused(false)}><CardContent className="p-6 sm:p-7"><div className="dashboard-chart-top"><span>CURATED FROM DATABASE</span><span>TOP {Math.min(chart.length, 10)}</span></div><div className="dashboard-chart-viewport" ref={chartViewportRef}><div className="dashboard-chart-list" style={{ transform: `translateY(-${chartOffset * 48}px)` }}>{chart.map((item) => <a className="dashboard-chart-row" href={item.sourceUrl ?? '/charts'} target={item.sourceUrl ? '_blank' : undefined} rel={item.sourceUrl ? 'noreferrer' : undefined} key={`${item.rank}-${item.artist}`}><span className="dashboard-cover">{item.artworkUrl ? <img src={item.artworkUrl} alt="" /> : item.artist.slice(0, 2)}</span><span className="dashboard-rank"><strong>{item.rank}</strong><small>DB</small></span><div className="dashboard-chart-copy"><strong>{item.artist}</strong><small>{item.title}</small></div><span className="dashboard-chart-score">TOP {item.rank}</span></a>)}</div></div></CardContent></Card></div>
+      <div><div className="dashboard-heading"><h2>What's new</h2><Link href="/schedule">View all</Link></div><div className="dashboard-now-grid" ref={nowGridRef} onMouseEnter={() => setNowPaused(true)} onMouseLeave={() => setNowPaused(false)}>{visibleNowCards.map((card, index) => <a href={card.sourceUrl ?? '/schedule'} target={card.sourceUrl ? '_blank' : undefined} rel={card.sourceUrl ? 'noreferrer' : undefined} className="dashboard-now-card" style={{ animationDelay: `${index * 70}ms` }} key={`${card.index}-${nowOffset}`}><small>{card.tag}</small><strong>{card.title}</strong><span className="dashboard-now-detail">{card.detail}</span>{card.image ? <img className="dashboard-now-art dashboard-now-image" src={card.image} alt={`${card.title} artwork`} /> : <span className={`dashboard-now-art bg-gradient-to-br ${card.tone}`}>{card.title.slice(0, 2).toUpperCase()}</span>}<span className="dashboard-now-credit">Provided courtesy of iTunes</span><b>{card.index}</b></a>)}</div></div>
     </div>
-    {popularVideos.length ? <div className="dashboard-youtube-section" onMouseEnter={() => setVideoPaused(true)} onMouseLeave={() => setVideoPaused(false)}><div className="dashboard-heading"><h2>Trending K-pop</h2><a href="https://www.youtube.com" target="_blank" rel="noreferrer">View all</a></div><div className="dashboard-now-grid">{visiblePopularVideos.map((video, index) => <a href={video.watchUrl} target="_blank" rel="noreferrer" className="dashboard-now-card dashboard-kopis-slide-in" style={{ animationDelay: `${index * 70}ms` }} key={`${video.videoId}-${videoOffset}`}><small>Official upload</small><strong>{video.channelTitle}</strong><span className="dashboard-now-detail">{video.title}</span>{video.thumbnailUrl ? <img className="dashboard-now-art dashboard-now-image" src={video.thumbnailUrl} alt={`${video.channelTitle} official upload`} /> : <span className="dashboard-now-art bg-gradient-to-br from-red-500 to-rose-700">YT</span>}<span className="dashboard-now-credit">{video.viewCount.toLocaleString('en-US')} views</span><b>{videoOffset + index + 1}</b></a>)}</div></div> : null}
+    {popularVideos.length ? <div className="dashboard-youtube-section" onMouseEnter={() => setVideoPaused(true)} onMouseLeave={() => setVideoPaused(false)}><div className="dashboard-heading"><h2>Latest K-pop</h2><a href="https://www.youtube.com" target="_blank" rel="noreferrer">View all</a></div><div className="dashboard-now-grid" ref={videoGridRef}>{visiblePopularVideos.map((video, index) => <a href={video.watchUrl} target="_blank" rel="noreferrer" className="dashboard-now-card dashboard-kopis-slide-in" style={{ animationDelay: `${index * 70}ms` }} key={`${video.videoId}-${videoOffset}`}><small>Official upload</small><strong>{video.channelTitle}</strong><span className="dashboard-now-detail">{video.title}</span>{video.thumbnailUrl ? <img className="dashboard-now-art dashboard-now-image" src={video.thumbnailUrl} alt={`${video.channelTitle} official upload`} /> : <span className="dashboard-now-art bg-gradient-to-br from-red-500 to-rose-700">YT</span>}<span className="dashboard-now-credit">{video.viewCount.toLocaleString('en-US')} views</span><b>{(videoOffset + index) % popularVideos.length + 1}</b></a>)}</div></div> : null}
     <div className="dashboard-upcoming-heading"><h2>Upcoming schedules</h2><Link href="/schedule">View all</Link></div>
-    <div className="dashboard-schedule-grid">{scheduleDays.map((day) => { const date = new Date(`${day.date}T00:00:00`); const isToday = day.date === localDateKey(new Date()); return <Link href="/schedule" className={`dashboard-schedule-card${isToday ? ' today' : ''}`} key={day.date}><small>{date.toLocaleDateString('en-US', { weekday: 'short' }).toUpperCase()}{isToday ? ' · TODAY' : ''}</small><strong>{date.getDate().toString().padStart(2, '0')}</strong><span>{day.events.length ? day.events.map((event) => `${event.artist} · ${event.title}`).join(' / ') : 'No releases'}</span></Link>; })}</div>
-    {kopisEvents.length ? <div className="dashboard-kopis-section" onMouseEnter={() => setKopisPaused(true)} onMouseLeave={() => setKopisPaused(false)}><div className="dashboard-upcoming-heading"><h2>Concerts &amp; fan events</h2><Link href="/concerts">View all</Link></div><div className="dashboard-kopis-grid">{visibleKopisEvents.map((event, index) => <a href={`/concerts/${event.kopis_id}`} className="dashboard-kopis-card dashboard-kopis-slide-in" style={{ animationDelay: `${index * 70}ms` }} key={`${event.title}-${event.start_date}-${kopisOffset}`}>{event.poster_url ? <img src={event.poster_url.replace(/^http:/, 'https:')} alt="" /> : <span className="dashboard-kopis-fallback">Kivynk</span>}<div><small>{event.event_kind === 'fan-event' ? 'Fan event' : event.event_kind === 'concert' ? 'Concert' : 'Performance'}</small><strong>{event.title}</strong><span>{event.start_date}{event.end_date && event.end_date !== event.start_date ? ` — ${event.end_date}` : ''}</span><em>{formatKopisLocation(event.venue, event.city)}</em></div></a>)}</div></div> : null}
+    <div className="dashboard-schedule-grid">{scheduleDays.map((day) => { const date = new Date(`${day.date}T00:00:00`); const isToday = day.date === localDateKey(new Date()); return <Link href="/schedule" className={`dashboard-schedule-card${isToday ? ' today' : ''}`} key={day.date}><small>{date.toLocaleDateString('en-US', { weekday: 'short' }).toUpperCase()}{isToday ? ' · TODAY' : ''}</small><strong>{date.getDate().toString().padStart(2, '0')}</strong>{day.events.length ? <div className="dashboard-schedule-events">{day.events.map((event) => <div className="dashboard-schedule-event" key={`${event.artist}-${event.title}-${event.date}`}><em>{event.type ?? 'Release'}</em><b>{event.artist}</b></div>)}</div> : <span className="dashboard-schedule-empty">No releases</span>}</Link>; })}</div>
+    {kopisEvents.length ? <div className="dashboard-kopis-section" onMouseEnter={() => setKopisPaused(true)} onMouseLeave={() => setKopisPaused(false)}><div className="dashboard-upcoming-heading"><h2>Concerts &amp; fan events</h2><Link href="/concerts">View all</Link></div><div className="dashboard-kopis-grid" ref={kopisGridRef}>{visibleKopisEvents.map((event, index) => <a href={`/concerts/${event.kopis_id}`} className="dashboard-kopis-card dashboard-kopis-slide-in" style={{ animationDelay: `${index * 70}ms` }} key={`${event.title}-${event.start_date}-${kopisOffset}`}>{event.poster_url ? <img src={event.poster_url.replace(/^http:/, 'https:')} alt="" /> : <span className="dashboard-kopis-fallback">Kivynk</span>}<div><small>{event.event_kind === 'fan-event' ? 'Fan event' : event.event_kind === 'concert' ? 'Concert' : 'Performance'}</small><strong>{event.title}</strong><span>{event.start_date}{event.end_date && event.end_date !== event.start_date ? ` — ${event.end_date}` : ''}</span><em>{formatKopisLocation(event.venue, event.city)}</em></div></a>)}</div></div> : null}
   </section>;
 }
 
