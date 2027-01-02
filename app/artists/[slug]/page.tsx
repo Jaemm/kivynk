@@ -28,6 +28,7 @@ async function getArtist(slug: string) {
     if (!result.rows.length) return null;
     const first = result.rows[0];
     const albums = await db.query<AlbumRow>({ text: `SELECT collection_id, title, release_date::text, album_type, source_url, artwork_url FROM itunes_albums WHERE artist_id = (SELECT id FROM artists WHERE slug = $1) ORDER BY release_date DESC NULLS LAST, updated_at DESC`, values: [slug] });
+    const albumArtworkByEvent = new Map(albums.rows.map((album) => [`${album.title}|${album.release_date}`, album.artwork_url]));
     return {
       name: first.name,
       genre: first.genre,
@@ -35,7 +36,7 @@ async function getArtist(slug: string) {
       color: first.color,
       artworkUrl: first.latest_artwork_url,
       albums: albums.rows,
-      events: result.rows.filter((row) => row.event_id && row.title && row.event_type && row.date).map((row) => ({ id: row.event_id as string, title: row.title as string, type: row.event_type as string, date: row.date as string, startsAtUtc: row.starts_at_utc, status: row.status === 'cancelled' ? 'cancelled' as const : 'confirmed' as const, artworkUrl: row.artwork_url ?? first.latest_artwork_url, sourceUrl: row.source_url })),
+      events: result.rows.filter((row) => row.event_id && row.title && row.event_type && row.date).map((row) => ({ id: row.event_id as string, title: row.title as string, type: row.event_type as string, date: row.date as string, startsAtUtc: row.starts_at_utc, status: row.status === 'cancelled' ? 'cancelled' as const : 'confirmed' as const, artworkUrl: row.artwork_url ?? albumArtworkByEvent.get(`${row.title}|${row.date}`) ?? first.latest_artwork_url, sourceUrl: row.source_url })),
     };
   } catch {
     const fallback = artists[slug as ArtistSlug];
